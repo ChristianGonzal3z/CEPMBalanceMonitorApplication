@@ -1,7 +1,8 @@
 {
-  "name": "vite-react-typescript-starter",
+  "name": "cepm-balance-monitor",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Monitor de balances CEPM - Consulta y monitoreo de medidores eléctricos",
   "type": "module",
   "scripts": {
     "dev": "vite",

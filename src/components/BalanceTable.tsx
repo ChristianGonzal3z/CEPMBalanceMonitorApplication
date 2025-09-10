@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, RefreshCw, Trash2, Zap } from 'lucide-react';
+import { Search, RefreshCw, Trash2, Zap, AlertCircle, Loader } from 'lucide-react';
 import { Medidor } from '../types';
 
 interface BalanceTableProps {
@@ -28,6 +28,8 @@ export const BalanceTable: React.FC<BalanceTableProps> = ({
         return 'bg-green-100 text-green-800';
       case 'error':
         return 'bg-red-100 text-red-800';
+      case 'consultando':
+        return 'bg-blue-100 text-blue-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
@@ -39,8 +41,21 @@ export const BalanceTable: React.FC<BalanceTableProps> = ({
         return 'Consultado';
       case 'error':
         return 'Error';
+      case 'consultando':
+        return 'Consultando...';
       default:
         return 'Pendiente';
+    }
+  };
+
+  const obtenerEstadoIcono = (estado: Medidor['estado']) => {
+    switch (estado) {
+      case 'consultando':
+        return <Loader className="h-3 w-3 animate-spin" />;
+      case 'error':
+        return <AlertCircle className="h-3 w-3" />;
+      default:
+        return null;
     }
   };
 
@@ -123,17 +138,23 @@ export const BalanceTable: React.FC<BalanceTableProps> = ({
                     : 'Nunca'}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${obtenerEstadoColor(medidor.estado)}`}>
+                  <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full items-center gap-1 ${obtenerEstadoColor(medidor.estado)}`}>
+                    {obtenerEstadoIcono(medidor.estado)}
                     {obtenerEstadoTexto(medidor.estado)}
                   </span>
+                  {medidor.error && (
+                    <div className="text-xs text-red-600 mt-1" title={medidor.error.message}>
+                      {medidor.error.type === 'cors' ? 'Usando datos demo' : 'Error en consulta'}
+                    </div>
+                  )}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
                   <button
                     onClick={() => onConsultarIndividual(medidor.numero)}
-                    disabled={consultando}
+                    disabled={medidor.estado === 'consultando'}
                     className="text-blue-600 hover:text-blue-900 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <RefreshCw className="h-4 w-4" />
+                    <RefreshCw className={`h-4 w-4 ${medidor.estado === 'consultando' ? 'animate-spin' : ''}`} />
                   </button>
                   <button
                     onClick={() => onEliminar(medidor.id)}

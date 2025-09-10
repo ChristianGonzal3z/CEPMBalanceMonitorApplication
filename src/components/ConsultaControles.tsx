@@ -40,7 +40,12 @@ export const ConsultaControles: React.FC<ConsultaControlesProps> = ({
       </div>
       
       <p className="text-sm text-gray-600 mb-4">
-        Consulta balance desde CEPM para todos los contadores registrados
+        Consulta balance desde CEPM para todos los contadores registrados.
+        {consultando && (
+          <span className="block text-blue-600 font-medium mt-1">
+            Procesando en lotes de 5 contadores con intervalos de 2 segundos...
+          </span>
+        )}
       </p>
       
       <button

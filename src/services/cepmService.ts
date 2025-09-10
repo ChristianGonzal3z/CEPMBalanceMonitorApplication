@@ -1,19 +1,29 @@
-import { BalanceData } from '../types';
+import { BalanceData, ErrorInfo } from '../types';
 
 export class CEPMService {
   private static readonly BASE_URL = '/api/balance';
+  private static readonly TIMEOUT = 10000; // 10 seconds
+  private static readonly MAX_RETRIES = 3;
+  private static readonly RETRY_DELAY = 1000; // 1 second
 
-  static async consultarBalance(medidor: string): Promise<BalanceData> {
+  static async consultarBalance(medidor: string, retryCount = 0): Promise<BalanceData> {
     const url = `${this.BASE_URL}?Medidor=${medidor}&btnConsultar=Consultar`;
     
     try {
+      // Create AbortController for timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), this.TIMEOUT);
+
       // En un entorno real, esto podría requerir un proxy debido a CORS
       const response = await fetch(url, {
         method: 'GET',
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        }
+        },
+        signal: controller.signal
       });
+
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         throw new Error(`Error HTTP: ${response.status}`);
@@ -22,9 +32,16 @@ export class CEPMService {
       const html = await response.text();
       return this.parseHTMLResponse(html, medidor);
     } catch (error) {
-      console.error(`Error consultando medidor ${medidor}:`, error);
-      // Para demo, retornar datos simulados si falla la consulta real
-      return this.generateMockData(medidor);
+      console.error(`Error consultando medidor ${medidor} (intento ${retryCount + 1}):`, error);
+      
+      // Retry logic
+      if (retryCount < this.MAX_RETRIES - 1) {
+        await this.delay(this.RETRY_DELAY * (retryCount + 1)); // Exponential backoff
+        return this.consultarBalance(medidor, retryCount + 1);
+      }
+      
+      // After max retries, throw a structured error
+      throw this.createStructuredError(error);
     }
   }
 
@@ -81,6 +98,35 @@ export class CEPMService {
     };
   }
 
+  private static delay(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  private static createStructuredError(error: any): ErrorInfo {
+    let type: ErrorInfo['type'] = 'unknown';
+    let message = 'Error desconocido';
+
+    if (error.name === 'AbortError') {
+      type = 'timeout';
+      message = 'La consulta excedió el tiempo límite';
+    } else if (error.message?.includes('CORS')) {
+      type = 'cors';
+      message = 'Error de CORS - proxy requerido';
+    } else if (error.message?.includes('Failed to fetch')) {
+      type = 'network';
+      message = 'Error de conexión de red';
+    } else if (error.message?.includes('parser')) {
+      type = 'parsing';
+      message = 'Error al procesar la respuesta';
+    }
+
+    return {
+      type,
+      message,
+      timestamp: new Date()
+    };
+  }
+
   private static generateMockData(medidor: string): BalanceData {
     // Datos simulados para demo cuando no se puede acceder al endpoint real
     const balances = ['129.5kWh', '245.8kWh', '67.3kWh', '189.2kWh'];
@@ -113,5 +159,10 @@ export class CEPMService {
       }),
       timestamp: now
     };
+  }
+
+  // Método público para obtener datos mock (para casos de fallback controlado)
+  static generateMockDataForDemo(medidor: string): BalanceData {
+    return this.generateMockData(medidor);
   }
 }

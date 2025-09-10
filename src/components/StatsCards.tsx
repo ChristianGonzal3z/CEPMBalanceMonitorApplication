@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, CheckCircle, Clock, RefreshCw } from 'lucide-react';
+import { Users, CheckCircle, Clock, RefreshCw, AlertCircle, Loader } from 'lucide-react';
 import { EstadisticasGeneral } from '../types';
 
 interface StatsCardsProps {
@@ -19,7 +19,7 @@ export const StatsCards: React.FC<StatsCardsProps> = ({ estadisticas }) => {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
       <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
         <div className="flex items-center justify-between">
           <div>
@@ -52,6 +52,30 @@ export const StatsCards: React.FC<StatsCardsProps> = ({ estadisticas }) => {
           </div>
           <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
             <Clock className="h-6 w-6 text-orange-600" />
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-gray-600">Consultando</p>
+            <p className="text-3xl font-bold text-blue-600">{estadisticas.consultando}</p>
+          </div>
+          <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
+            <Loader className="h-6 w-6 text-blue-600" />
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-gray-600">Con Error</p>
+            <p className="text-3xl font-bold text-red-600">{estadisticas.conError}</p>
+          </div>
+          <div className="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
+            <AlertCircle className="h-6 w-6 text-red-600" />
           </div>
         </div>
       </div>
