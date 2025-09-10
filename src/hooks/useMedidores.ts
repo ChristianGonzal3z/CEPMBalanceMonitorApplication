@@ -5,7 +5,7 @@ import { CEPMService } from '../services/cepmService';
 export const useMedidores = () => {
   const [medidores, setMedidores] = useState<Medidor[]>([]);
   const [consultando, setConsultando] = useState(false);
-  const [autoConsulta, setAutoConsulta] = useState(false);
+  const [autoConsulta, setAutoConsulta] = useState(true); // Activado por defecto para medidores automáticos
   const [ultimaConsulta, setUltimaConsulta] = useState<Date | undefined>();
 
   // Cargar medidores del localStorage al iniciar
@@ -26,7 +26,7 @@ export const useMedidores = () => {
         console.error('Error cargando medidores:', error);
       }
     } else {
-      // Agregar medidores predefinidos
+      // Agregar medidores predefinidos automáticos
       const medidoresPredefinidos = [
         '9065689', '9065690', '9065692', '9065699', '9065695', '9065707', '9065709', '9097755',
         '9085177', '9075414', '9075465', '9075466', '9075470', '9087890', '9075486', '9075490',
@@ -36,13 +36,14 @@ export const useMedidores = () => {
         '9087382', '9086427', '9087762', '9086371', '9086372', '9086446', '9086373', '9087776',
         '9088071', '9086695', '9090512', '9086399', '9086450', '9092674', '9086414', '9090300',
         '9087251', '9086818', '9087884', '9089285', '9086418', '9087262', '9086420', '9087259',
-        '9086421', '9052560', '9052526', '9052977', '9054233', '9054799', '9063659', '9069224',
-        '9007066', '9071711', '9090581', '9084236', '9071718', '9084256'
+        '9086421', '9086450', '9052560', '9052526', '9052977', '9054233', '9054799', '9063659',
+        '9069224', '9007066', '9071711', '9090581', '9084236', '9071718', '9084256', '9084236'
       ];
 
       const medidoresIniciales: Medidor[] = medidoresPredefinidos.map((numero, index) => ({
         id: (index + 1).toString(),
         numero,
+        nombre: `Medidor ${numero.slice(-3)}`, // Usar los últimos 3 dígitos como identificador
         estado: 'inactivo' as const
       }));
       
@@ -54,6 +55,22 @@ export const useMedidores = () => {
   useEffect(() => {
     if (medidores.length > 0) {
       localStorage.setItem('cepm-medidores', JSON.stringify(medidores));
+    }
+  }, [medidores]);
+
+  // Consulta inicial automática para medidores predefinidos
+  useEffect(() => {
+    if (medidores.length > 0) {
+      // Verificar si son medidores recién cargados (todos inactivos)
+      const todosPendientes = medidores.every(m => m.estado === 'inactivo');
+      if (todosPendientes) {
+        // Hacer consulta inicial después de un breve delay
+        const timer = setTimeout(() => {
+          consultarTodos();
+        }, 2000); // 2 segundos para permitir que la UI se cargue
+
+        return () => clearTimeout(timer);
+      }
     }
   }, [medidores]);
 
@@ -72,7 +89,7 @@ export const useMedidores = () => {
         clearInterval(interval);
       }
     };
-  }, [autoConsulta, medidores.length]);
+  }, [autoConsulta, medidores.length, consultarTodos]);
 
   const agregarMedidor = useCallback((numero: string, nombre?: string) => {
     const nuevo: Medidor = {
@@ -151,21 +168,9 @@ export const useMedidores = () => {
     setConsultando(true);
     
     try {
-      // Rate limiting: Process meters in batches of 5 with delays
-      const batchSize = 5;
-      const delayBetweenBatches = 2000; // 2 seconds
-      
-      for (let i = 0; i < medidores.length; i += batchSize) {
-        const batch = medidores.slice(i, i + batchSize);
-        const promesas = batch.map(medidor => consultarBalance(medidor));
-        await Promise.allSettled(promesas);
-        
-        // Add delay between batches (except for the last batch)
-        if (i + batchSize < medidores.length) {
-          await new Promise(resolve => setTimeout(resolve, delayBetweenBatches));
-        }
-      }
-      
+      // Consultar todos los medidores simultáneamente para aprovechar la potencia de la API
+      const promesas = medidores.map(medidor => consultarBalance(medidor));
+      await Promise.allSettled(promesas);
       setUltimaConsulta(new Date());
     } finally {
       setConsultando(false);

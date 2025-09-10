@@ -43,7 +43,7 @@ export const ConsultaControles: React.FC<ConsultaControlesProps> = ({
         Consulta balance desde CEPM para todos los contadores registrados.
         {consultando && (
           <span className="block text-blue-600 font-medium mt-1">
-            Procesando en lotes de 5 contadores con intervalos de 2 segundos...
+            Consultando todos los medidores simultáneamente...
           </span>
         )}
       </p>
