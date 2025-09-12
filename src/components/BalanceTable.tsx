@@ -117,12 +117,18 @@ export const BalanceTable: React.FC<BalanceTableProps> = ({
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm font-medium text-green-600">
+                  <div className={`text-sm font-medium ${medidor.error?.type === 'cors' || medidor.error?.type === 'network' ? 'text-orange-600' : 'text-green-600'}`}>
                     {medidor.balance?.balance || 'N/A'}
+                    {medidor.error?.type === 'cors' || medidor.error?.type === 'network' ? ' (demo)' : ''}
                   </div>
                   {medidor.balance?.lectura && (
                     <div className="text-sm text-gray-500">
                       Lectura: {medidor.balance.lectura}
+                    </div>
+                  )}
+                  {medidor.balance?.fechaBalance && medidor.balance.fechaBalance !== 'N/A' && (
+                    <div className="text-xs text-gray-400">
+                      {medidor.balance.fechaBalance}
                     </div>
                   )}
                 </td>
@@ -143,8 +149,12 @@ export const BalanceTable: React.FC<BalanceTableProps> = ({
                     {obtenerEstadoTexto(medidor.estado)}
                   </span>
                   {medidor.error && (
-                    <div className="text-xs text-red-600 mt-1" title={medidor.error.message}>
-                      {medidor.error.type === 'cors' ? 'Usando datos demo' : 'Error en consulta'}
+                    <div className="text-xs mt-1" title={medidor.error.message}>
+                      {medidor.error.type === 'cors' || medidor.error.type === 'network' ? (
+                        <span className="text-orange-600">Datos demo (CORS/Red)</span>
+                      ) : (
+                        <span className="text-red-600">Error: {medidor.error.message}</span>
+                      )}
                     </div>
                   )}
                 </td>

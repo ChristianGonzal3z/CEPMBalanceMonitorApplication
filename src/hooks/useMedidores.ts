@@ -154,21 +154,40 @@ export const useMedidores = () => {
     } catch (error) {
       console.error(`Error consultando medidor ${medidor.numero}:`, error);
       
-      // Use fallback mock data for demo purposes
-      const fallbackBalance = CEPMService.generateMockDataForDemo(medidor.numero);
+      // Determinar si usar fallback o marcar como error
+      const errorInfo = error as ErrorInfo;
+      const shouldUseFallback = errorInfo.type === 'cors' || errorInfo.type === 'network';
       
-      setMedidores(prev => prev.map(m => 
-        m.id === medidor.id 
-          ? { 
-              ...m, 
-              balance: fallbackBalance,
-              estado: 'activo', // Using mock data, so show as active with a note
-              ultimaConsulta: new Date(),
-              error: error as ErrorInfo,
-              intentos: (m.intentos || 0) + 1
-            }
-          : m
-      ));
+      if (shouldUseFallback) {
+        // Solo usar datos demo si es error de CORS/red
+        const fallbackBalance = CEPMService.generateMockDataForDemo(medidor.numero);
+        
+        setMedidores(prev => prev.map(m => 
+          m.id === medidor.id 
+            ? { 
+                ...m, 
+                balance: fallbackBalance,
+                estado: 'activo',
+                ultimaConsulta: new Date(),
+                error: errorInfo,
+                intentos: (m.intentos || 0) + 1
+              }
+            : m
+        ));
+      } else {
+        // Marcar como error real si es problema de parsing o datos
+        setMedidores(prev => prev.map(m => 
+          m.id === medidor.id 
+            ? { 
+                ...m, 
+                estado: 'error',
+                ultimaConsulta: new Date(),
+                error: errorInfo,
+                intentos: (m.intentos || 0) + 1
+              }
+            : m
+        ));
+      }
     }
   }, []);
 

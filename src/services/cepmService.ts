@@ -46,23 +46,29 @@ export class CEPMService {
   }
 
   private static parseHTMLResponse(html: string, medidor: string): BalanceData {
-    // Parser para extraer datos del HTML
+    // Parser para extraer datos del HTML de CEPM
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, 'text/html');
     
     const table = doc.getElementById('gv');
     if (!table) {
-      throw new Error('No se pudo encontrar la tabla de resultados');
+      // Si no encontramos la tabla, intentar fallback o lanzar error específico
+      console.log('HTML recibido:', html.substring(0, 500));
+      throw new Error('No se encontró la tabla de resultados en la respuesta');
     }
 
     const rows = table.querySelectorAll('tr');
     const data: any = {};
 
-    rows.forEach(row => {
+    console.log(`Parseando ${rows.length} filas para medidor ${medidor}`);
+
+    rows.forEach((row, index) => {
       const cells = row.querySelectorAll('td');
       if (cells.length === 2) {
         const key = cells[0].textContent?.trim();
         const value = cells[1].textContent?.trim();
+        
+        console.log(`Fila ${index}: "${key}" = "${value}"`);
         
         switch (key) {
           case 'Medidor':
@@ -78,6 +84,7 @@ export class CEPMService {
             data.lectura = value;
             break;
           case 'Suspensión al llegar a':
+          case 'Suspensi&#243;n al llegar a': // Manejar entidades HTML
             data.suspension = value;
             break;
           case 'Fecha aproximada de corte*':
@@ -86,6 +93,12 @@ export class CEPMService {
         }
       }
     });
+
+    // Verificar que tenemos los datos necesarios
+    if (!data.medidor || !data.balance) {
+      console.warn('Datos incompletos parseados:', data);
+      throw new Error('Datos incompletos en la respuesta del servidor');
+    }
 
     return {
       medidor: data.medidor || medidor,
