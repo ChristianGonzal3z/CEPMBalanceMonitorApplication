@@ -17,19 +17,45 @@ export const DiagnosticComponent: React.FC = () => {
       resultados.push('❌ Conectividad básica: Error');
     }
 
-    // Probar proxy local
-    try {
-      const response = await fetch('/api/balance?Medidor=9065689&btnConsultar=Consultar');
-      const text = await response.text();
-      if (text.includes('vite.svg') || text.includes('CEPM Balance Monitor Application')) {
-        resultados.push('❌ Proxy local: Devuelve HTML de Vite');
-      } else if (text.includes('gv')) {
-        resultados.push('✅ Proxy local: Funciona correctamente');
-      } else {
-        resultados.push('⚠️ Proxy local: Respuesta inesperada');
+    // Probar proxy local (solo en desarrollo)
+    if (import.meta.env.MODE === 'development') {
+      try {
+        const response = await fetch('/api/balance?Medidor=9065689&btnConsultar=Consultar');
+        const text = await response.text();
+        if (text.includes('vite.svg') || text.includes('CEPM Balance Monitor Application')) {
+          resultados.push('❌ Proxy local: Devuelve HTML de Vite');
+        } else if (text.includes('gv')) {
+          resultados.push('✅ Proxy local: Funciona correctamente');
+        } else {
+          resultados.push('⚠️ Proxy local: Respuesta inesperada');
+        }
+      } catch (error) {
+        resultados.push('❌ Proxy local: Error de conexión');
       }
-    } catch (error) {
-      resultados.push('❌ Proxy local: Error de conexión');
+    } else {
+      resultados.push('ℹ️ Proxy local: No disponible en producción');
+    }
+
+    // Probar proxy CORS (solo en producción)
+    if (import.meta.env.MODE === 'production') {
+      try {
+        const corsProxyUrl = 'https://cors-anywhere.herokuapp.com/https://oficina.cepm.com.do/balance?Medidor=9065689&btnConsultar=Consultar';
+        const response = await fetch(corsProxyUrl, {
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        });
+        const text = await response.text();
+        if (text.includes('gv')) {
+          resultados.push('✅ Proxy CORS: Funciona correctamente');
+        } else if (text.includes('cors-anywhere')) {
+          resultados.push('⚠️ Proxy CORS: Requiere activación');
+        } else {
+          resultados.push('❌ Proxy CORS: Error de respuesta');
+        }
+      } catch (error) {
+        resultados.push('❌ Proxy CORS: Error de conexión');
+      }
     }
 
     // Verificar configuración del entorno
@@ -64,10 +90,21 @@ export const DiagnosticComponent: React.FC = () => {
       <div className="mt-4 p-4 bg-blue-50 rounded">
         <h3 className="font-bold mb-2">💡 Soluciones Sugeridas:</h3>
         <ul className="text-sm space-y-1">
-          <li>• Si el proxy falla, la app intentará usar la URL directa</li>
-          <li>• Los errores de CORS mostrarán datos demo como fallback</li>
-          <li>• Verifica que el servidor de desarrollo esté corriendo</li>
-          <li>• Reinicia el servidor si hay problemas de proxy</li>
+          {import.meta.env.MODE === 'production' ? (
+            <>
+              <li>• En producción, la app usa proxy CORS público</li>
+              <li>• Si el proxy CORS falla, se intentará URL directa</li>
+              <li>• Los errores de CORS mostrarán datos demo como fallback</li>
+              <li>• Para mejor rendimiento, considera implementar un backend</li>
+            </>
+          ) : (
+            <>
+              <li>• Si el proxy falla, la app intentará usar la URL directa</li>
+              <li>• Los errores de CORS mostrarán datos demo como fallback</li>
+              <li>• Verifica que el servidor de desarrollo esté corriendo</li>
+              <li>• Reinicia el servidor si hay problemas de proxy</li>
+            </>
+          )}
         </ul>
       </div>
     </div>

@@ -3,16 +3,32 @@ import { BalanceData, ErrorInfo } from '../types';
 export class CEPMService {
   private static readonly BASE_URL = '/api/balance';
   private static readonly DIRECT_URL = 'https://oficina.cepm.com.do/balance';
+  private static readonly CORS_PROXY = 'https://cors-anywhere.herokuapp.com/';
   private static readonly TIMEOUT = 10000; // 10 seconds
   private static readonly MAX_RETRIES = 3;
   private static readonly RETRY_DELAY = 1000; // 1 second
 
+  private static isProduction(): boolean {
+    return import.meta.env.MODE === 'production';
+  }
+
   static async consultarBalance(medidor: string, retryCount = 0): Promise<BalanceData> {
-    // Intentar primero con proxy, luego con URL directa
-    const urls = [
-      `${this.BASE_URL}?Medidor=${medidor}&btnConsultar=Consultar`,
-      `${this.DIRECT_URL}?Medidor=${medidor}&btnConsultar=Consultar`
-    ];
+    // En producción, usar diferentes estrategias
+    let urls: string[];
+    
+    if (this.isProduction()) {
+      // En producción: intentar CORS proxy, luego URL directa
+      urls = [
+        `${this.CORS_PROXY}${this.DIRECT_URL}?Medidor=${medidor}&btnConsultar=Consultar`,
+        `${this.DIRECT_URL}?Medidor=${medidor}&btnConsultar=Consultar`
+      ];
+    } else {
+      // En desarrollo: intentar proxy local, luego URL directa
+      urls = [
+        `${this.BASE_URL}?Medidor=${medidor}&btnConsultar=Consultar`,
+        `${this.DIRECT_URL}?Medidor=${medidor}&btnConsultar=Consultar`
+      ];
+    }
     
     const urlToTry = urls[retryCount % urls.length];
     
@@ -21,7 +37,8 @@ export class CEPMService {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.TIMEOUT);
 
-      console.log(`Consultando medidor ${medidor} desde: ${urlToTry} (intento ${retryCount + 1})`);
+      const entorno = this.isProduction() ? 'PRODUCCIÓN' : 'DESARROLLO';
+      console.log(`[${entorno}] Consultando medidor ${medidor} desde: ${urlToTry} (intento ${retryCount + 1})`);
       
       const response = await fetch(urlToTry, {
         method: 'GET',
