@@ -126,9 +126,19 @@ export const BalanceTable: React.FC<BalanceTableProps> = ({
                       Lectura: {medidor.balance.lectura}
                     </div>
                   )}
+                  {medidor.balance?.suspension && medidor.balance.suspension !== 'N/A' && (
+                    <div className="text-xs text-gray-400">
+                      Suspensión: {medidor.balance.suspension}
+                    </div>
+                  )}
+                  {medidor.balance?.fechaCorte && medidor.balance.fechaCorte !== 'N/A' && (
+                    <div className="text-xs text-red-500">
+                      Corte: {medidor.balance.fechaCorte}
+                    </div>
+                  )}
                   {medidor.balance?.fechaBalance && medidor.balance.fechaBalance !== 'N/A' && (
                     <div className="text-xs text-gray-400">
-                      {medidor.balance.fechaBalance}
+                      Actualizado: {medidor.balance.fechaBalance}
                     </div>
                   )}
                 </td>
@@ -164,12 +174,16 @@ export const BalanceTable: React.FC<BalanceTableProps> = ({
                   <button
                     onClick={() => onConsultarIndividual(medidor.numero)}
                     disabled={medidor.estado === 'consultando'}
+                    title={`Consultar balance del medidor ${medidor.numero}`}
+                    aria-label={`Consultar balance del medidor ${medidor.numero}`}
                     className="text-blue-600 hover:text-blue-900 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <RefreshCw className={`h-4 w-4 ${medidor.estado === 'consultando' ? 'animate-spin' : ''}`} />
                   </button>
                   <button
                     onClick={() => onEliminar(medidor.id)}
+                    title={`Eliminar medidor ${medidor.numero}`}
+                    aria-label={`Eliminar medidor ${medidor.numero}`}
                     className="text-red-600 hover:text-red-900"
                   >
                     <Trash2 className="h-4 w-4" />

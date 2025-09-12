@@ -67,12 +67,16 @@ export const useMedidores = () => {
         // Hacer consulta inicial después de un breve delay
         const timer = setTimeout(() => {
           if (medidores.length > 0) {
+            console.log(`Iniciando consulta automática para ${medidores.length} medidores`);
+            setConsultando(true);
             const promesas = medidores.map(medidor => consultarBalance(medidor));
             Promise.allSettled(promesas).then(() => {
               setUltimaConsulta(new Date());
+              setConsultando(false);
+              console.log('Consulta automática inicial completada');
             });
           }
-        }, 3000); // 3 segundos para permitir que la UI se cargue completamente
+        }, 2000); // 2 segundos para permitir que la UI se cargue completamente
 
         return () => clearTimeout(timer);
       }
@@ -156,10 +160,11 @@ export const useMedidores = () => {
       
       // Determinar si usar fallback o marcar como error
       const errorInfo = error as ErrorInfo;
-      const shouldUseFallback = errorInfo.type === 'cors' || errorInfo.type === 'network';
+      const shouldUseFallback = errorInfo.type === 'cors' || errorInfo.type === 'network' || errorInfo.type === 'timeout';
       
       if (shouldUseFallback) {
-        // Solo usar datos demo si es error de CORS/red
+        // Solo usar datos demo si es error de CORS/red/timeout
+        console.log(`Usando datos demo para medidor ${medidor.numero} debido a: ${errorInfo.type}`);
         const fallbackBalance = CEPMService.generateMockDataForDemo(medidor.numero);
         
         setMedidores(prev => prev.map(m => 

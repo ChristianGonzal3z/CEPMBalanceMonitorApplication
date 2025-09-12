@@ -5,6 +5,7 @@ import { StatsCards } from './components/StatsCards';
 import { MedidorForm } from './components/MedidorForm';
 import { ConsultaControles } from './components/ConsultaControles';
 import { BalanceTable } from './components/BalanceTable';
+import { TestComponent } from './components/TestComponent';
 
 function App() {
   const {
@@ -46,6 +47,9 @@ function App() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Test Component - Temporal */}
+        <TestComponent />
+
         {/* Stats Cards */}
         <StatsCards estadisticas={estadisticas} />
 

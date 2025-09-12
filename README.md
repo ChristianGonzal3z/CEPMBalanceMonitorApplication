@@ -6,11 +6,14 @@ Una aplicación web moderna para consultar y monitorear balances de medidores el
 
 - **Dashboard de estadísticas**: Visualización en tiempo real del estado de todos los medidores
 - **Gestión de medidores**: Agregar medidores individuales o importar múltiples desde una lista
-- **Consultas automáticas**: Sistema de consulta automática cada 5 minutos con toggle manual
+- **Consultas automáticas**: Sistema de consulta automática cada hora con carga inicial automática
 - **Monitoreo en tiempo real**: Estados actualizados con timestamps de última consulta
 - **Búsqueda y filtrado**: Encuentra medidores específicos rápidamente
 - **Persistencia de datos**: Los medidores se guardan localmente en el navegador
 - **Diseño responsive**: Optimizado para desktop y dispositivos móviles
+- **Datos completos**: Muestra balance, lectura, suspensión y fecha de corte estimada
+- **Manejo robusto de errores**: Sistema de fallback con datos demo para casos de CORS
+- **Accesibilidad mejorada**: Botones con etiquetas ARIA y navegación por teclado
 
 ## Tecnologías Utilizadas
 
@@ -86,12 +89,12 @@ https://oficina.cepm.com.do/balance?Medidor={numero}&btnConsultar=Consultar
 
 ### Datos Extraídos
 
-- **Medidor**: Número del medidor asignado
-- **Fecha del Balance**: Timestamp de la última actualización
-- **Balance**: kWh disponibles en el medidor
-- **Lectura**: Consumo total acumulado
-- **Suspensión**: Límite de consumo antes del corte
-- **Fecha de Corte**: Estimación basada en consumo promedio
+- **Medidor**: Número del medidor asignado (ej: D035044777)
+- **Fecha del Balance**: Timestamp de la última actualización (ej: 2025-Sep-12 14:00)
+- **Balance**: kWh disponibles en el medidor (ej: 180.0kWh)
+- **Lectura**: Consumo total acumulado (ej: 8,214.7kWh)
+- **Suspensión**: Límite de consumo antes del corte (ej: 8,394.6kWh)
+- **Fecha de Corte**: Estimación basada en consumo promedio (ej: 2025-Dec-18 16:01)
 
 ## Configuración de Proxy
 
@@ -117,12 +120,32 @@ server: {
 - `npm run preview` - Previsualiza la build de producción
 - `npm run lint` - Ejecuta el linter de código
 
+## Mejoras Implementadas
+
+### ✅ Correcciones Realizadas
+
+1. **Parser HTML Mejorado**: Ahora extrae correctamente todos los datos de la respuesta real de CEPM
+2. **Accesibilidad**: Botones con etiquetas ARIA y navegación por teclado mejorada
+3. **Carga Automática**: Los medidores se consultan automáticamente al cargar la página
+4. **Datos Completos**: Muestra balance, lectura, suspensión y fecha de corte estimada
+5. **Manejo de Errores**: Sistema robusto de fallback con datos demo para casos de CORS
+6. **Headers HTTP**: Configuración mejorada para simular navegador real
+7. **Logging**: Mejor logging para debugging y monitoreo
+
+### 🔧 Funcionalidades Nuevas
+
+- **Información Detallada**: Cada medidor muestra todos los datos disponibles de CEPM
+- **Estados Visuales**: Indicadores claros para datos reales vs datos demo
+- **Componente de Prueba**: Herramienta para verificar la conectividad con la API
+- **Manejo Inteligente**: Distingue entre errores de red y errores de datos
+
 ## Consideraciones de Producción
 
 1. **Proxy Server**: En producción, implementa un servidor proxy o edge function para manejar las consultas CEPM
 2. **Rate Limiting**: Considera implementar límites de consulta para evitar sobrecarga del servidor CEPM
 3. **Error Handling**: La aplicación incluye manejo de errores y datos de fallback
 4. **Seguridad**: No se almacenan credenciales; solo números de medidor
+5. **Monitoreo**: Implementa logging para monitorear el estado de las consultas
 
 ## Contribución
 
