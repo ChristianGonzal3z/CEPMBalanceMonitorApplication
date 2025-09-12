@@ -152,6 +152,8 @@ export const BalanceTable: React.FC<BalanceTableProps> = ({
                     <div className="text-xs mt-1" title={medidor.error.message}>
                       {medidor.error.type === 'cors' || medidor.error.type === 'network' ? (
                         <span className="text-orange-600">Datos demo (CORS/Red)</span>
+                      ) : medidor.error.message.includes('no válido') || medidor.error.message.includes('sin datos') ? (
+                        <span className="text-gray-500">Medidor no válido</span>
                       ) : (
                         <span className="text-red-600">Error: {medidor.error.message}</span>
                       )}

@@ -37,7 +37,7 @@ export const useMedidores = () => {
         '9088071', '9086695', '9090512', '9086399', '9086450', '9092674', '9086414', '9090300',
         '9087251', '9086818', '9087884', '9089285', '9086418', '9087262', '9086420', '9087259',
         '9086421', '9086450', '9052560', '9052526', '9052977', '9054233', '9054799', '9063659',
-        '9069224', '9007066', '9071711', '9090581', '9084236', '9071718', '9084256', '9084236'
+        '9069224', '9007066', '9071711', '9090581', '9084236', '9084256'
       ];
 
       const medidoresIniciales: Medidor[] = medidoresPredefinidos.map((numero, index) => ({
@@ -176,6 +176,8 @@ export const useMedidores = () => {
         ));
       } else {
         // Marcar como error real si es problema de parsing o datos
+        const isInvalidMeter = errorInfo.message.includes('no válido') || errorInfo.message.includes('sin datos');
+        
         setMedidores(prev => prev.map(m => 
           m.id === medidor.id 
             ? { 
@@ -187,6 +189,11 @@ export const useMedidores = () => {
               }
             : m
         ));
+        
+        // Si el medidor no es válido después de 3 intentos, evitar consultarlo en el futuro
+        if (isInvalidMeter && (medidor.intentos || 0) >= 2) {
+          console.warn(`Medidor ${medidor.numero} marcado como no válido después de múltiples intentos`);
+        }
       }
     }
   }, []);

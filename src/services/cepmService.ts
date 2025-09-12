@@ -52,8 +52,20 @@ export class CEPMService {
     
     const table = doc.getElementById('gv');
     if (!table) {
-      // Si no encontramos la tabla, intentar fallback o lanzar error específico
-      console.log('HTML recibido:', html.substring(0, 500));
+      // Buscar indicadores de medidor no válido o sin datos
+      const bodyText = doc.body?.textContent?.toLowerCase() || '';
+      
+      if (bodyText.includes('no se encontró') || 
+          bodyText.includes('no existe') || 
+          bodyText.includes('medidor no válido') ||
+          bodyText.includes('error') ||
+          html.length < 200) {
+        console.log(`Medidor ${medidor} no válido o sin datos. HTML:`, html.substring(0, 300));
+        throw new Error('Medidor no válido o sin datos disponibles');
+      }
+      
+      // Si no encontramos la tabla pero tampoco mensajes de error, es un problema de parsing
+      console.log(`No se encontró tabla 'gv' para medidor ${medidor}. HTML:`, html.substring(0, 500));
       throw new Error('No se encontró la tabla de resultados en la respuesta');
     }
 
@@ -128,14 +140,20 @@ export class CEPMService {
     } else if (error.message?.includes('Failed to fetch')) {
       type = 'network';
       message = 'Error de conexión de red';
-    } else if (error.message?.includes('parser')) {
+    } else if (error.message?.includes('no válido') || error.message?.includes('sin datos')) {
+      type = 'parsing';
+      message = 'Medidor no válido o sin datos';
+    } else if (error.message?.includes('tabla de resultados')) {
+      type = 'parsing';
+      message = 'Formato de respuesta inesperado';
+    } else if (error.message?.includes('parser') || error.message?.includes('parseando')) {
       type = 'parsing';
       message = 'Error al procesar la respuesta';
     }
 
     return {
       type,
-      message,
+      message: message,
       timestamp: new Date()
     };
   }
