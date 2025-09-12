@@ -66,22 +66,32 @@ export const useMedidores = () => {
       if (todosPendientes) {
         // Hacer consulta inicial después de un breve delay
         const timer = setTimeout(() => {
-          consultarTodos();
-        }, 2000); // 2 segundos para permitir que la UI se cargue
+          if (medidores.length > 0) {
+            const promesas = medidores.map(medidor => consultarBalance(medidor));
+            Promise.allSettled(promesas).then(() => {
+              setUltimaConsulta(new Date());
+            });
+          }
+        }, 3000); // 3 segundos para permitir que la UI se cargue completamente
 
         return () => clearTimeout(timer);
       }
     }
-  }, [medidores]);
+  }, [medidores.length]); // Solo dependiente de la longitud para evitar loops
 
-  // Configurar auto-consulta
+  // Configurar auto-consulta cada hora
   useEffect(() => {
     let interval: NodeJS.Timeout;
     
     if (autoConsulta && medidores.length > 0) {
       interval = setInterval(() => {
-        consultarTodos();
-      }, 5 * 60 * 1000); // 5 minutos
+        setConsultando(true);
+        const promesas = medidores.map(medidor => consultarBalance(medidor));
+        Promise.allSettled(promesas).then(() => {
+          setUltimaConsulta(new Date());
+          setConsultando(false);
+        });
+      }, 60 * 60 * 1000); // 1 hora (60 minutos * 60 segundos * 1000 ms)
     }
 
     return () => {
@@ -89,7 +99,7 @@ export const useMedidores = () => {
         clearInterval(interval);
       }
     };
-  }, [autoConsulta, medidores.length, consultarTodos]);
+  }, [autoConsulta, medidores.length]);
 
   const agregarMedidor = useCallback((numero: string, nombre?: string) => {
     const nuevo: Medidor = {
@@ -175,7 +185,7 @@ export const useMedidores = () => {
     } finally {
       setConsultando(false);
     }
-  }, [medidores, consultando, consultarBalance]);
+  }, [medidores, consultando]);
 
   const consultarIndividual = useCallback(async (numero: string) => {
     const medidor = medidores.find(m => m.numero === numero);
@@ -196,13 +206,11 @@ export const useMedidores = () => {
   return {
     medidores,
     consultando,
-    autoConsulta,
     estadisticas,
     agregarMedidor,
     importarMultiples,
     eliminarMedidor,
     consultarTodos,
-    consultarIndividual,
-    toggleAutoConsulta: () => setAutoConsulta(prev => !prev)
+    consultarIndividual
   };
 };

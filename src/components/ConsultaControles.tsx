@@ -2,16 +2,12 @@ import React from 'react';
 import { RefreshCw, Play, Pause } from 'lucide-react';
 
 interface ConsultaControlesProps {
-  autoConsulta: boolean;
   consultando: boolean;
-  onToggleAuto: () => void;
   onConsultarTodos: () => void;
 }
 
 export const ConsultaControles: React.FC<ConsultaControlesProps> = ({
-  autoConsulta,
   consultando,
-  onToggleAuto,
   onConsultarTodos
 }) => {
   return (
@@ -23,19 +19,11 @@ export const ConsultaControles: React.FC<ConsultaControlesProps> = ({
         </div>
         
         <div className="flex items-center space-x-2">
-          <span className="text-sm text-gray-600">Consulta automática cada 5 min</span>
-          <button
-            onClick={onToggleAuto}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-              autoConsulta ? 'bg-blue-600' : 'bg-gray-200'
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                autoConsulta ? 'translate-x-6' : 'translate-x-1'
-              }`}
-            />
-          </button>
+          <span className="text-sm text-gray-600">Consulta automática cada hora</span>
+          <div className="relative inline-flex h-6 w-11 items-center rounded-full bg-blue-600">
+            <span className="inline-block h-4 w-4 transform rounded-full bg-white translate-x-6" />
+          </div>
+          <span className="text-xs text-green-600 font-medium">Siempre activo</span>
         </div>
       </div>
       

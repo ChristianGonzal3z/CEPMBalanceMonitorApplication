@@ -10,14 +10,12 @@ function App() {
   const {
     medidores,
     consultando,
-    autoConsulta,
     estadisticas,
     agregarMedidor,
     importarMultiples,
     eliminarMedidor,
     consultarTodos,
-    consultarIndividual,
-    toggleAutoConsulta
+    consultarIndividual
   } = useMedidores();
 
   return (
@@ -38,12 +36,10 @@ function App() {
               </div>
             </div>
             
-            {autoConsulta && (
-              <div className="flex items-center space-x-2">
-                <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-sm text-green-600 font-medium">Auto-consulta activa</span>
-              </div>
-            )}
+            <div className="flex items-center space-x-2">
+              <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-sm text-green-600 font-medium">Auto-consulta cada hora</span>
+            </div>
           </div>
         </div>
       </header>
@@ -61,9 +57,7 @@ function App() {
 
         {/* Controles de Consulta */}
         <ConsultaControles
-          autoConsulta={autoConsulta}
           consultando={consultando}
-          onToggleAuto={toggleAutoConsulta}
           onConsultarTodos={consultarTodos}
         />
 
