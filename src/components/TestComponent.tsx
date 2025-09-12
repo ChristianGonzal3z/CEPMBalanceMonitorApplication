@@ -5,17 +5,23 @@ export const TestComponent: React.FC = () => {
   const [resultado, setResultado] = useState<any>(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [urlUsada, setUrlUsada] = useState<string>('');
 
   const probarConsulta = async () => {
     setCargando(true);
     setError(null);
     setResultado(null);
+    setUrlUsada('');
 
     try {
+      console.log('Iniciando prueba de consulta...');
       const balance = await CEPMService.consultarBalance('9065689');
       setResultado(balance);
+      setUrlUsada('Consulta exitosa');
     } catch (err: any) {
+      console.error('Error en prueba:', err);
       setError(err.message || 'Error desconocido');
+      setUrlUsada('Error en consulta');
     } finally {
       setCargando(false);
     }
@@ -35,6 +41,12 @@ export const TestComponent: React.FC = () => {
 
       {cargando && (
         <div className="mt-4 text-blue-600">Consultando medidor 9065689...</div>
+      )}
+
+      {urlUsada && (
+        <div className="mt-4 p-2 bg-gray-100 text-gray-700 rounded text-sm">
+          <strong>Estado:</strong> {urlUsada}
+        </div>
       )}
 
       {error && (

@@ -6,6 +6,7 @@ import { MedidorForm } from './components/MedidorForm';
 import { ConsultaControles } from './components/ConsultaControles';
 import { BalanceTable } from './components/BalanceTable';
 import { TestComponent } from './components/TestComponent';
+import { DiagnosticComponent } from './components/DiagnosticComponent';
 
 function App() {
   const {
@@ -47,6 +48,9 @@ function App() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Diagnostic Component */}
+        <DiagnosticComponent />
+
         {/* Test Component - Temporal */}
         <TestComponent />
 

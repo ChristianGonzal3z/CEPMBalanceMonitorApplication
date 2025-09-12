@@ -2,21 +2,28 @@ import { BalanceData, ErrorInfo } from '../types';
 
 export class CEPMService {
   private static readonly BASE_URL = '/api/balance';
+  private static readonly DIRECT_URL = 'https://oficina.cepm.com.do/balance';
   private static readonly TIMEOUT = 10000; // 10 seconds
   private static readonly MAX_RETRIES = 3;
   private static readonly RETRY_DELAY = 1000; // 1 second
 
   static async consultarBalance(medidor: string, retryCount = 0): Promise<BalanceData> {
-    const url = `${this.BASE_URL}?Medidor=${medidor}&btnConsultar=Consultar`;
+    // Intentar primero con proxy, luego con URL directa
+    const urls = [
+      `${this.BASE_URL}?Medidor=${medidor}&btnConsultar=Consultar`,
+      `${this.DIRECT_URL}?Medidor=${medidor}&btnConsultar=Consultar`
+    ];
+    
+    const urlToTry = urls[retryCount % urls.length];
     
     try {
       // Create AbortController for timeout
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.TIMEOUT);
 
-      console.log(`Consultando medidor ${medidor} desde: ${url}`);
+      console.log(`Consultando medidor ${medidor} desde: ${urlToTry} (intento ${retryCount + 1})`);
       
-      const response = await fetch(url, {
+      const response = await fetch(urlToTry, {
         method: 'GET',
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
@@ -54,6 +61,12 @@ export class CEPMService {
   }
 
   private static parseHTMLResponse(html: string, medidor: string): BalanceData {
+    // Detectar si recibimos HTML de Vite/React en lugar de la respuesta de CEPM
+    if (html.includes('vite.svg') || html.includes('CEPM Balance Monitor Application') || html.includes('id="root"')) {
+      console.error(`Error: Se recibió HTML de Vite en lugar de respuesta CEPM para medidor ${medidor}`);
+      throw new Error('Error de proxy: Se recibió HTML de la aplicación en lugar de datos CEPM');
+    }
+
     // Parser para extraer datos del HTML de CEPM
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, 'text/html');
@@ -160,6 +173,9 @@ export class CEPMService {
     } else if (error.message?.includes('HTTP')) {
       type = 'network';
       message = `Error HTTP: ${error.message}`;
+    } else if (error.message?.includes('proxy') || error.message?.includes('Vite')) {
+      type = 'cors';
+      message = 'Error de proxy: Configuración incorrecta';
     }
 
     return {
